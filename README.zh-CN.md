@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.1-6653D8?style=flat-square" alt="版本 0.4.1">
+  <img src="https://img.shields.io/badge/version-1.0.0-6653D8?style=flat-square" alt="版本 1.0.0">
   <img src="https://img.shields.io/badge/browsers-Edge%20%7C%20Chrome-087EBC?style=flat-square" alt="Edge 和 Chrome">
   <img src="https://img.shields.io/badge/manifest-V3-197B78?style=flat-square" alt="Manifest V3">
 </p>
@@ -48,7 +48,7 @@
 
 Tempofoil 适用于电脑上的 Microsoft Edge 和 Google Chrome，界面使用简体中文。
 
-1. 把 `tempofoil-0.4.1.zip` 完整解压到一个固定的文件夹。如果已有源码，可以直接使用这份 README 所在的目录。
+1. 把 `tempofoil-1.0.0.zip` 完整解压到一个固定的文件夹。如果已有源码，可以直接使用这份 README 所在的目录。
 2. 在 Edge 地址栏输入 `edge://extensions/`，或在 Chrome 地址栏输入 `chrome://extensions/`。
 3. 打开「开发人员模式」或「开发者模式」，点击「加载解压缩的扩展」或「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。
 4. 刷新已打开的 [B 站](https://www.bilibili.com/) 页面。打开一条普通视频，把鼠标移到播放器底部的「倍速」上。

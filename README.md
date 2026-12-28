@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.1-6653D8?style=flat-square" alt="Version 0.4.1">
+  <img src="https://img.shields.io/badge/version-1.0.0-6653D8?style=flat-square" alt="Version 1.0.0">
   <img src="https://img.shields.io/badge/browsers-Edge%20%7C%20Chrome-087EBC?style=flat-square" alt="Edge and Chrome">
   <img src="https://img.shields.io/badge/manifest-V3-197B78?style=flat-square" alt="Manifest V3">
 </p>
@@ -46,7 +46,7 @@ The player shows **`10:00 / 25:00 · 剩 15:00`**. One second later, the countdo
 
 Tempofoil runs on desktop Microsoft Edge and Google Chrome. The extension interface is in Simplified Chinese.
 
-1. Extract `tempofoil-0.4.1.zip` into a folder you plan to keep. If you have the source code, use the folder containing this README and `manifest.json` directly.
+1. Extract `tempofoil-1.0.0.zip` into a folder you plan to keep. If you have the source code, use the folder containing this README and `manifest.json` directly.
 2. Open `edge://extensions/` in Edge or `chrome://extensions/` in Chrome.
 3. Enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 4. Refresh any open [Bilibili](https://www.bilibili.com/) tabs. Open a video and hover over **倍速** in the player.
