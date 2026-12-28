@@ -1,0 +1,296 @@
+:host {
+  all: initial;
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+}
+.workspace {
+  position: absolute;
+  inset: 0;
+  background: white;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  isolation: isolate;
+}
+.workspace #mount {
+  min-width: 0;
+  min-height: 0;
+  margin: 8px 8px 8px 0;
+}
+.workspace .tf-panel {
+  height: 100%;
+  box-shadow:
+    0 24px 48px -12px #0003,
+    0 8px 18px -10px #0001;
+}
+.desk {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 min(2.27vw, 46px) 0 min(2.86vw, 54px);
+}
+.columns {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) clamp(180px, 15.5vw, 260px);
+  gap: clamp(22px, 1.76vw, 35px);
+  max-width: calc(
+    (100vh - 124px) * 16 / 9 + clamp(180px, 15.5vw, 260px) + clamp(22px, 1.76vw, 35px)
+  );
+  transform: translateY(-4px);
+  align-items: center;
+}
+.player-block {
+  min-width: 0;
+  position: relative;
+}
+.player-block .brand {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 17px;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.65px;
+  line-height: 20px;
+}
+.player-block .brand:hover {
+  opacity: 0.65;
+}
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  box-shadow: 0 13px 21px -8px #0003;
+}
+.frame::before,
+.frame::after {
+  position: absolute;
+  content: "";
+  border-radius: 6px;
+  inset: 6px -6px 6px 20%;
+  background: white;
+  border: 1px solid #bbb;
+  box-shadow: 0 1px 3px #0002;
+  z-index: 1;
+}
+.frame::before {
+  inset: 12px -11px 12px 30%;
+  z-index: 0;
+}
+.caption {
+  position: absolute;
+  top: calc(100% + 11px);
+  left: 17px;
+  right: 17px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.caption strong {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  font-size: 14px;
+}
+.caption .ico {
+  width: 15px;
+  height: 15px;
+}
+.caption button:hover {
+  color: #777;
+}
+.workspace aside {
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 400;
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+}
+.workspace aside nav {
+  height: 24px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0 6px;
+  margin-bottom: 10px;
+}
+.workspace nav button {
+  color: #909090;
+  height: 20px;
+  width: 15px;
+}
+.workspace nav .ico {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.35;
+}
+.workspace nav button[aria-pressed="true"],
+.workspace nav button:hover {
+  color: #080808;
+}
+.workspace nav button[aria-pressed="true"] .i-bookmark {
+  fill: #080808;
+}
+.workspace #entries {
+  overflow-y: auto;
+  max-height: 49%;
+  scrollbar-width: thin;
+  scrollbar-color: #ddd transparent;
+}
+.workspace #entries p {
+  padding: 8px;
+  color: #777;
+}
+.workspace .entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 7px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  line-height: 15px;
+  border-radius: 7px;
+}
+.workspace .entry span:first-child {
+  font-size: 11px;
+  color: #141414;
+}
+.workspace .entry span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #777;
+}
+.workspace .entry small {
+  white-space: normal;
+  font:
+    400 10px/14px system-ui,
+    sans-serif;
+  margin-top: 1px;
+  color: #797979;
+  grid-column: 1/-1;
+}
+.workspace .entry.current {
+  background: #f1f1f1;
+}
+.workspace .entry.current span:nth-child(2) {
+  color: #080808;
+  font-weight: 500;
+}
+.workspace .entry:hover {
+  background: #f4f4f4;
+}
+.workspace #explain {
+  margin: 5px 8px 7px;
+  font-size: 11px;
+  color: #777;
+  display: flex;
+}
+.workspace #explain .ico {
+  width: 11px;
+  height: 11px;
+}
+.workspace #explain:hover {
+  color: #151515;
+}
+.workspace #description {
+  margin: 0 8px;
+  line-height: 1.55;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.workspace #action {
+  margin: 7px 8px 0;
+  color: #767676;
+  font-size: 11px;
+  min-height: 22px;
+  border-radius: 4px;
+  padding: 2px 5px;
+  gap: 3px;
+}
+.workspace #action .ico {
+  width: 11px;
+  height: 11px;
+}
+@media (min-width: 1550px) {
+  .workspace aside,
+  .workspace #description {
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .workspace .entry small,
+  .workspace .entry span:first-child,
+  .workspace #explain,
+  .workspace #action {
+    font-size: 12px;
+  }
+  .workspace nav .ico {
+    width: 15px;
+    height: 15px;
+  }
+  .workspace aside nav {
+    gap: 14px;
+  }
+}
+@media (max-width: 1139px), (max-height: 575px) {
+  .columns {
+    display: block;
+    max-width: calc((100vh - 220px) * 16 / 9);
+    transform: translateY(-45px);
+  }
+  .workspace aside {
+    position: absolute;
+    top: calc(100% + 56px);
+    left: 0;
+    right: 0;
+    height: min(136px, calc((100vh - 100%) / 2 - 20px));
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .workspace #action {
+    position: absolute;
+    right: 0;
+    top: 0;
+    margin: 0;
+    z-index: 2;
+  }
+  .workspace aside nav {
+    margin: 0;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+  }
+  .workspace #entries {
+    max-height: none;
+    display: flex;
+    gap: 3px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .workspace #entries .entry {
+    width: auto;
+    min-width: 110px;
+    flex: none;
+  }
+  .workspace #entries .entry small,
+  .workspace #explain,
+  .workspace #description {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 344px;
+  }
+  .tf-panel main {
+    padding: 15px;
+  }
+}
