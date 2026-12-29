@@ -1,16 +1,14 @@
-<p align="center">
-  <img src="./128.png" width="88" height="88" alt="Tempofoil">
-</p>
-
-<h1 align="center">Tempofoil</h1>
+<h1 align="center">
+  <img src="./128.png" width="36" height="36" alt=""> Tempofoil
+</h1>
 
 <p align="center">
   <strong>English</strong> · <a href="./README.zh-CN.md" lang="zh-CN">简体中文</a>
 </p>
 
 <p align="center">
-  <strong>Know when your Bilibili video will finish.</strong><br>
-  Compare speeds in the player. Watch the countdown tick once per second.
+  <strong>How long will this Bilibili video take?</strong><br>
+  See the time left at each speed. The countdown ticks once per real second.
 </p>
 
 <p align="center">
@@ -20,18 +18,27 @@
 </p>
 
 <p align="center">
-  <a href="#installation">Installation</a> ·
-  <a href="#player-controls">Player controls</a> ·
+  <a href="https://github.com/Arist0is/Tempofoil/archive/refs/heads/main.zip">Download ZIP</a> ·
+  <a href="#installation">Install</a> ·
   <a href="#features">Features</a> ·
-  <a href="#privacy">Privacy</a> ·
-  <a href="#development">Development</a>
+  <a href="#privacy">Privacy</a>
 </p>
 
----
+![Tempofoil in the player. At 2× the clock shows 15:00 left. The custom field previews 21:54 at 1.37×.](./assets/player.webp)
 
-You've watched the first 10 minutes of a 40-minute lecture at 1×. Your next class starts in 15 minutes. Can you finish?
+At **2×**, the bottom-left clock shows **15:00** left. Type 1.37 in the speed menu to preview **21:54**. Press Enter or click **应用** (Apply) to switch.
 
-Switch to **2×** and you'll finish just in time. The remaining 30 minutes take 15. The 10 minutes you've already spent still count, bringing your total watch time to **25 minutes**.
+<details>
+<summary><strong>Watch the 10-second demo</strong> · Try 1.37×</summary>
+
+![In a sample player, the speed changes from 1× to 1.5× to 2×. After applying 1.37×, the clock ticks from 21:54 to 21:52.](./assets/playback.webp)
+
+</details>
+
+<details>
+<summary>Why does a 40-minute lecture show 25 minutes at 2×?</summary>
+
+You watched the first 10 minutes at 1×. The remaining 30 minutes take 15 minutes at 2×. Add the 10 minutes you already spent and the total is 25 minutes.
 
 | Speed from here | Time left | Total watch time |
 | :-------------- | --------: | ---------------: |
@@ -40,13 +47,13 @@ Switch to **2×** and you'll finish just in time. The remaining 30 minutes take 
 | 1.5×            |     20:00 |            30:00 |
 | **2×**          | **15:00** |        **25:00** |
 
-The player shows **`10:00 / 25:00 · 剩 15:00`**. One second later, the countdown reads **`14:59`**.
+</details>
 
 ## Installation
 
 Tempofoil runs on desktop Microsoft Edge and Google Chrome. The extension interface is in Simplified Chinese.
 
-1. Extract `tempofoil-1.0.0.zip` into a folder you plan to keep. If you have the source code, use the folder containing this README and `manifest.json` directly.
+1. [Download the ZIP](https://github.com/Arist0is/Tempofoil/archive/refs/heads/main.zip) and extract it. Keep the entire `Tempofoil-main` folder, including `_locales`. If you cloned the repository, use its root folder.
 2. Open `edge://extensions/` in Edge or `chrome://extensions/` in Chrome.
 3. Enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 4. Refresh any open [Bilibili](https://www.bilibili.com/) tabs. Open a video and hover over **倍速** in the player.
@@ -58,6 +65,10 @@ For illustrated instructions, see the [Edge guide](https://learn.microsoft.com/e
 ## Player controls
 
 ### Focus mode
+
+![Tempofoil Focus mode with the player, 03:25 left in this chapter, and a suggested speed of 1.37× for a 14:00 finish.](./assets/focus.webp)
+
+In this example, it's 13:38 and 30 minutes of video remain. Enter 14:00 in the right panel and Tempofoil suggests **1.37×**, the slowest speed that gets you there on time. With uninterrupted playback, you'll finish at 13:59.
 
 Choose **专注模式** (Focus mode) at the bottom of the speed menu or next to the video title in the toolbar popup. The same video keeps playing through a brief blurred transition. Press <kbd>Esc</kbd> or click the top-right × to return to the page.
 
@@ -127,16 +138,9 @@ The browser loads the JavaScript, HTML, and CSS directly. Edit the files, reload
 | [`panel.js`](./panel.js)           | Shared settings layout for the toolbar and focus mode              |
 | [`focus.js`](./focus.js)           | Focus mode, chapter navigation, and temporary bookmarks            |
 
-To run the tests from a full repository checkout, use Node.js 22.12+ and pnpm 10 at the repository root.
+**Check your installation** · Pause a Bilibili video that supports speed changes. Open the speed menu. The estimate at 2× should be about half the estimate at 1×. Type 1.37 without applying it and check that only the preview changes. Apply it, resume playback and check that the countdown ticks once per second.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm exec vitest run tests/unit/bili-time.test.ts
-pnpm exec playwright install chromium
-node --test tests/bili-time.browser.mjs
-```
-
-The browser test loads the unpacked extension in Chromium and plays a silent audio track in a simulated Bilibili player. It runs without a Bilibili account.
+The screenshots and demo use Tempofoil 1.0.0's interface and timing code in a local sample player with an illustrative lecture.
 
 ---
 

@@ -1,16 +1,14 @@
-<p align="center">
-  <img src="./128.png" width="88" height="88" alt="Tempofoil">
-</p>
-
-<h1 align="center">Tempofoil</h1>
+<h1 align="center">
+  <img src="./128.png" width="36" height="36" alt=""> Tempofoil
+</h1>
 
 <p align="center">
   <a href="./README.md" lang="en">English</a> · <strong>简体中文</strong>
 </p>
 
 <p align="center">
-  <strong>这条 B 站视频，还要多久才能看完？</strong><br>
-  在播放器里对比各档倍速的剩余用时。无论开几倍速，现实过一秒，倒计时就走一秒。
+  <strong>在 B 站开倍速，直接看还剩几分钟。</strong><br>
+  在「倍速」菜单对比各档用时。现实过一秒，倒计时减一秒。
 </p>
 
 <p align="center">
@@ -20,18 +18,27 @@
 </p>
 
 <p align="center">
-  <a href="#installation">安装与更新</a> ·
-  <a href="#player-controls">播放器操作</a> ·
+  <a href="https://github.com/Arist0is/Tempofoil/archive/refs/heads/main.zip">下载 ZIP</a> ·
+  <a href="#installation">安装指南</a> ·
   <a href="#features">功能一览</a> ·
-  <a href="#privacy">隐私与权限</a> ·
-  <a href="#development">开发与测试</a>
+  <a href="#privacy">隐私</a>
 </p>
 
----
+![Tempofoil 倍速菜单和播放器底栏。当前 2× 还剩 15:00，输入 1.37× 可预览还需 21:54。](./assets/player.webp)
 
-一节 40 分钟的网课，你已经原速看了 10 分钟。离下一节课还有 15 分钟，来得及看完吗？
+左下角显示当前 **2× 还剩 15:00**。在右侧输入 1.37，先预览还需 **21:54**。按回车或点击「应用」后才会切换倍速。
 
-现在切到 **2×**，刚好来得及。剩下的 30 分钟只需 15 分钟就能看完。加上已经看过的 10 分钟，这节网课总共要花 **25 分钟**。
+<details>
+<summary><strong>看 10 秒操作演示</strong> · 从 1× 切到 2×，再试试 1.37×</summary>
+
+![在示例播放器中从 1× 切到 1.5× 和 2×，再应用 1.37×。剩余时间从 21:54 逐秒减到 21:52。](./assets/playback.webp)
+
+</details>
+
+<details>
+<summary>为什么 40 分钟的课切到 2× 后，总用时是 25 分钟？</summary>
+
+一节 40 分钟的课，前 10 分钟按原速看完。剩下 30 分钟切到 2×，还需 15 分钟。加上已经看过的 10 分钟，预计总用时就是 25 分钟。
 
 | 从现在起的倍速 |  剩余用时 | 预计总用时 |
 | :------------- | --------: | ---------: |
@@ -40,7 +47,7 @@
 | 1.5×           |     20:00 |      30:00 |
 | **2×**         | **15:00** |  **25:00** |
 
-播放器左下角会显示 **`10:00 / 25:00 · 剩 15:00`**。继续播放一秒，倒计时变成 **`14:59`**。
+</details>
 
 <a name="installation"></a>
 
@@ -48,7 +55,7 @@
 
 Tempofoil 适用于电脑上的 Microsoft Edge 和 Google Chrome，界面使用简体中文。
 
-1. 把 `tempofoil-1.0.0.zip` 完整解压到一个固定的文件夹。如果已有源码，可以直接使用这份 README 所在的目录。
+1. [下载 ZIP](https://github.com/Arist0is/Tempofoil/archive/refs/heads/main.zip)，解压后保留整个 `Tempofoil-main` 文件夹，包括 `_locales` 子目录。如果已经克隆了仓库，可以直接使用仓库根目录。
 2. 在 Edge 地址栏输入 `edge://extensions/`，或在 Chrome 地址栏输入 `chrome://extensions/`。
 3. 打开「开发人员模式」或「开发者模式」，点击「加载解压缩的扩展」或「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。
 4. 刷新已打开的 [B 站](https://www.bilibili.com/) 页面。打开一条普通视频，把鼠标移到播放器底部的「倍速」上。
@@ -62,6 +69,10 @@ Tempofoil 适用于电脑上的 Microsoft Edge 和 Google Chrome，界面使用�
 ## 播放器操作
 
 ### 专注模式
+
+![Tempofoil 专注模式。左边是播放器，中间显示本章还剩 03:25，右侧的观看计划建议使用 1.37×。](./assets/focus.webp)
+
+图中的示例课还剩 30 分钟。现在是 13:38，在右侧填入 14:00，Tempofoil 就会算出最低倍速 **1.37×**。按这个速度连续播放，预计 13:59 看完。
 
 在播放器的「倍速」菜单底部点击「专注模式」，或打开浏览器工具栏里的 Tempofoil，点击标题旁的「专注模式」。进入时会短暂显示模糊过渡，原视频继续播放。点击右上角的 × 或按 <kbd>Esc</kbd> 返回原页面。
 
@@ -137,16 +148,9 @@ Tempofoil 仅在 `www.bilibili.com` 和 `search.bilibili.com` 的 HTTPS 页面�
 | [`panel.js`](./panel.js)           | 工具栏与专注模式共用的设置界面           |
 | [`focus.js`](./focus.js)           | 专注模式、章节跳转和临时书签             |
 
-运行测试需要完整项目仓库、Node.js 22.12 或更高版本，以及 pnpm 10。请在仓库根目录执行以下命令。
+**验证安装** · 打开一条可以调速的 B 站视频，暂停后展开倍速菜单。2× 的剩余用时应约为 1× 的一半。输入 1.37 但先不要应用，确认只有预览值变化。应用后播放几秒，确认倒计时每秒减少一秒。
 
-```sh
-pnpm install --frozen-lockfile
-pnpm exec vitest run tests/unit/bili-time.test.ts
-pnpm exec playwright install chromium
-node --test tests/bili-time.browser.mjs
-```
-
-浏览器测试会在 Chromium 中加载解压后的扩展，并在模拟的 B 站播放器里播放静音音轨，无需登录 B 站。
+预览图和动图在本地示例播放器中运行 Tempofoil 1.0.0 的界面和计时代码后截取。视频内容为演示课件。
 
 ---
 

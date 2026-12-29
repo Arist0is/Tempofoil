@@ -1,0 +1,6 @@
+{
+  "extensionName": { "message": "Tempofoil" },
+  "extensionDescription": {
+    "message": "直接在 B 站播放器里输入倍速，精细到 0.01×。按真实秒数倒计时，查看章节和合集用时，也能根据截止时间选速、为 UP 主记住偏好。"
+  }
+}
