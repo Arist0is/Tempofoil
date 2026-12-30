@@ -22,44 +22,6 @@ globalThis.BiliContext = (() => {
     return id ? { key: "up:" + id, name: a.textContent.trim().slice(0, 48) || "UID " + id } : null;
   }
 
-  function collection() {
-    const list = document.querySelector(
-      ".video-pod__list, .multi-page-v1 .cur-list, #multi_page .cur-list, .video-sections-content-list",
-    );
-    if (!list) return null;
-    const container =
-      list.closest(".video-pod, .multi-page-v1, #multi_page, .video-sections-content-list") || list;
-    const items = Array.from(
-      list.querySelectorAll(".video-pod__item, .video-episode-card, li"),
-    ).filter((n) => !n.parentElement.closest(".video-pod__item, .video-episode-card"));
-    const active = items.filter(
-      (n) =>
-        n.matches(".active,.on,.playing") ||
-        n.querySelector(".simple-base-item.active, .cur-list-play, .episode-item.active"),
-    );
-    if (!items.length || active.length !== 1) return null;
-    const index = items.indexOf(active[0]);
-    const count = container
-      .querySelector(".amt, .cur-page, .video-sections-head_second")
-      ?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
-    let extra = 0,
-      known = 0;
-    for (const row of items.slice(index + 1)) {
-      const labels = row.querySelectorAll(".duration, .page-duration, .slt, .episode-duration");
-      const seconds = labels.length === 1 ? parse(labels[0].textContent) : null;
-      if (seconds) {
-        extra += seconds;
-        known++;
-      }
-    }
-    const partial =
-      known !== items.length - index - 1 ||
-      (count && Number(count[2]) - Number(count[1]) !== known) ||
-      !!list.querySelector(".multi-p, .virtual-list, .v-vl-items");
-    const mount = container.querySelector(".video-pod__body, .cur-list") || list;
-    return { mount, extra, count: known + 1, partial: !!partial };
-  }
-
   // Limit the search to read-only comment renderers, including the site's open
   // shadow trees. Never replace the timestamp, edit a text node, or touch editors.
   const renderers =
@@ -164,7 +126,8 @@ globalThis.BiliContext = (() => {
           .filter((v) => Number.isFinite(v) && v >= 0 && v < duration),
       ),
     ).sort((a, b) => a - b);
-    const next = collection();
+    const playlist = globalThis.TempofoilPlaylist.read();
+    const next = playlist?.index >= 0 ? playlist : null;
     if (next?.mount !== series?.mount || !seriesTag?.isConnected) {
       seriesTag?.remove();
       seriesTag = null;

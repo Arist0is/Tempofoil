@@ -1,9 +1,10 @@
 (() => {
   "use strict";
-  const { defaults, parse, format, Session, validRate, menuRate, allowed, limits, finish } =
+  const { defaults, parse, format, Session, menuRate, allowed, limits, finish } =
     globalThis.BiliTime;
   const context = globalThis.BiliContext;
-  const prefs = { ...defaults };
+  const prefs = { ...defaults, focusScale: 100 };
+  let focusView = null;
   const remembered = new Map();
   let ready = false;
   const cardSelector =
@@ -31,10 +32,14 @@
     for (const key of ["covers", "follow", "comments"]) {
       if (typeof values[key] === "boolean") prefs[key] = values[key];
     }
-    if (validRate(values.rate)) prefs.rate = values.rate;
+    if (allowed(values.rate, globalThis.BiliTime.rateRange)) prefs.rate = values.rate;
+    if (Object.hasOwn(values, "focusScale")) {
+      prefs.focusScale = globalThis.BiliTime.focusScale(values.focusScale);
+      focusView?.setScale(prefs.focusScale);
+    }
     for (const [key, value] of Object.entries(values)) {
       if (!/^up:\d+$/.test(key)) continue;
-      if (allowed(value, { min: 0.5, max: 2 })) remembered.set(key, value);
+      if (allowed(value, globalThis.BiliTime.rateRange)) remembered.set(key, value);
       else remembered.delete(key);
     }
     if (!prefs.comments) context.clearComments();
@@ -46,9 +51,10 @@
     if (area !== "local") return;
     const values = {};
     for (const key of Object.keys(changes)) {
-      if (changes[key]) values[key] = changes[key].newValue ?? defaults[key];
+      if (!key.startsWith("review:") && changes[key])
+        values[key] = changes[key].newValue ?? defaults[key];
     }
-    configure(values);
+    if (Object.keys(values).length) configure(values);
   });
   chrome.storage.local
     .get(null)
@@ -115,18 +121,55 @@
     if (Math.abs(media.playbackRate - value) > 0.00001) return "播放器没有接受这个倍速";
     applied = { media, value, previous, owner: author?.key };
     if (rememberChoice) {
-      pendingRate = { value, expires: performance.now() + 1800 };
+      pendingRate = { value, check: performance.now() + 400, expires: performance.now() + 1800 };
       manual = true;
     }
     update();
     return "";
   }
 
-  function videoKey() {
-    const url = new URL(location.href);
-    return url.pathname.replace(/\/$/, "") + "?p=" + (url.searchParams.get("p") || "1");
+  const { route: videoKey, activate, retryEpisode } = globalThis.TempofoilPlaylist;
+  const controls = globalThis.TempofoilButton({ toggle: toggleFocus, current: () => focusView });
+  let editor, transition, resume;
+  function relay(action, target, plan, review) {
+    if (!chrome.runtime?.id || !chrome.runtime.sendMessage) return Promise.resolve(false);
+    return chrome.runtime
+      .sendMessage({ type: "tempofoil-handoff", action, target, plan, review })
+      .catch(() => false);
   }
-  let editor;
+  function clearTransition() {
+    clearTimeout(transition?.retry);
+    if (transition?.target) relay("clear");
+    transition = null;
+  }
+  async function navigate(item, review) {
+    if (identity !== videoKey()) sync();
+    if (!focusView || !media?.isConnected || identity !== videoKey()) return false;
+    const request = { target: item.target, until: performance.now() + 10000, review };
+    transition = request;
+    if (item.target) await relay("arm", item.target, focusView.plan(), review);
+    if (transition !== request || !focusView || identity !== videoKey()) return false;
+    if (!activate(item)) {
+      clearTransition();
+      return false;
+    }
+    // Some collection rows ignore the forwarded click. Prefer the native
+    // transition, then use the listed video in this tab only if still here.
+    if (item.fallback && transition === request) {
+      const from = identity;
+      request.retry = setTimeout(() => {
+        if (
+          focusView &&
+          transition === request &&
+          !document.hidden &&
+          performance.now() < request.until &&
+          videoKey() === from
+        )
+          retryEpisode(item);
+      }, 1900);
+    }
+    return true;
+  }
   function clearMenu() {
     editor?.remove();
     editor = null;
@@ -228,7 +271,8 @@
     const elapsed = format(Math.floor(data.spent + 1e-6));
     const total = format(data.total);
     const left = format(data.left);
-    const end = data.left > 0 ? finish(data.left) + " 看完" : "已看完";
+    const looping = focusView?.looping();
+    const end = looping ? "循环中" : data.left > 0 ? finish(data.left) + " 看完" : "已看完";
     const chapter = reading.chapterLeft !== null ? "本章剩 " + format(reading.chapterLeft) : "";
     const info =
       "本次已看 " +
@@ -244,7 +288,7 @@
       (chapter ? "，" + chapter : "");
     put(past, source ? "" : elapsed + " / " + total);
     past.hidden = source;
-    put(remaining, source ? "用时" : "剩 " + left);
+    put(remaining, source ? "用时" : (looping ? "顺播剩 " : "剩 ") + left);
     put(eta, source ? "" : end);
     put(chapterTime, source ? "" : chapter);
     set(bar, "aria-label", info + (source ? "，切回用时" : "，查看原片时间"));
@@ -253,6 +297,12 @@
 
   function update(event) {
     if (!media || !media.isConnected) return;
+    // Vue can update the current row and metadata before the periodic scan.
+    // Reconcile now so a quick second click targets the new episode.
+    if (event && identity !== videoKey()) {
+      sync();
+      return;
+    }
     const now = performance.now();
     const jump = event?.type === "seeking" || event?.type === "seeked";
     if (jump) revealUntil = now + 650;
@@ -265,7 +315,12 @@
     // Only persist a deliberate, confirmed menu choice. Temporary long-press speed,
     // player startup and rejected selections should not change homepage estimates.
     if (pendingRate && now > pendingRate.expires) pendingRate = null;
-    if (snapshot && pendingRate && snapshot.rate === pendingRate.value) {
+    if (
+      snapshot &&
+      pendingRate &&
+      now >= (pendingRate.check || 0) &&
+      snapshot.rate === pendingRate.value
+    ) {
       pendingRate = null;
       const changes = {};
       if (prefs.follow && prefs.rate !== snapshot.rate) changes.rate = snapshot.rate;
@@ -349,8 +404,14 @@
   // quality switch, or rebuild the controls while retaining the same video.
   function sync() {
     const key = videoKey();
-    if (key !== identity) {
-      focusView?.close();
+    const changed = key !== identity;
+    let review;
+    if (transition && performance.now() > transition.until) clearTransition();
+    if (changed) {
+      const requested = transition && (!transition.target || transition.target === key);
+      if (requested && transition.target === key) review = transition.review;
+      if (focusView && !requested && !focusView.contains(key)) focusView.close();
+      clearTransition();
       context.reset();
       clearMenu();
       autoApplied = manual = locked = false;
@@ -359,23 +420,34 @@
       identity = key;
       session = new Session();
       source = false;
-      pendingRate = null;
+      pendingRate = snapshot = null;
     }
     const root =
       document.getElementById("bilibili-player") || document.querySelector(".bpx-player-container");
-    const candidates = root?.querySelectorAll(
-      ".bpx-player-video-wrap video, .bpx-player-video-wrap bwp-video",
+    const candidates = Array.from(
+      root?.querySelectorAll(".bpx-player-video-wrap video, .bpx-player-video-wrap bwp-video") ||
+        [],
     );
+    // Bilibili sometimes preloads a second, invisible video before switching.
+    const live = (v) => v.duration > 0 && Number.isFinite(v.duration);
+    const current = (v) =>
+      !v.closest(".bpx-player-startup-trial-stage,.bpx-player-seamless-replacement");
+    const playing = (v) => live(v) && !v.paused && !v.ended;
     const next =
-      candidates &&
-      (Array.from(candidates).find((v) => !v.paused && !v.ended && v.duration > 0) ||
-        candidates[0]);
-    if (next !== media || root !== player) {
-      focusView?.close();
-      bind(next, root);
+      candidates.find((v) => playing(v) && current(v)) ||
+      candidates.find(playing) ||
+      candidates.find((v) => live(v) && current(v)) ||
+      candidates.find(live) ||
+      candidates.find(current) ||
+      candidates[0];
+    const replacement = next !== media || root !== player;
+    if (replacement) bind(next, root);
+    if (changed || replacement) focusView?.bind(next, root, changed, review);
+    controls.mount(next ? root : null);
+    if (!media) {
+      if (focusView && !focusView.visible()) focusView.close();
+      return;
     }
-    if (focusView && !focusView.visible()) focusView.close();
-    if (!media) return;
     const time = player.querySelector(".bpx-player-ctrl-time");
     if (holder !== time || !bar?.isConnected) attachClock(time);
     const list = player.querySelector(".bpx-player-ctrl-playbackrate-menu");
@@ -383,13 +455,10 @@
     menu = list;
     loginTitle = player.querySelector(".bpx-player-ctrl-playbackrate-unlogin-title");
     menuItems = menu ? Array.from(menu.querySelectorAll(speedSelector)) : [];
-    const loginBox = loginTitle?.parentElement;
-    if (
-      loginBox?.matches(".bpx-player-ctrl-playbackrate-unlogin") &&
-      loginBox.getClientRects().length
-    )
-      locked = true;
-    if (menu?.getClientRects().length) locked = false;
+    const loginBox = loginTitle?.closest(".bpx-player-ctrl-playbackrate-unlogin");
+    const blocked = player.querySelector(".bpx-player-ctrl-playbackrate-unlogin-state");
+    if (blocked || loginBox?.getClientRects().length) locked = true;
+    else if (menu?.getClientRects().length || !loginBox) locked = false;
     if (media.duration > 0 && Number.isFinite(media.duration))
       context.scan(player, media.duration, prefs.comments);
     else context.reset();
@@ -422,9 +491,17 @@
       }
     }
     stableAuthor = author?.key || "";
+    if (focusView && !focusView.visible()) focusView.close();
+    if (resume && snapshot && ready) {
+      const wanted = resume;
+      resume = null;
+      if (key === wanted)
+        relay("take", wanted).then((restore) => {
+          if (restore && !focusView && videoKey() === wanted) toggleFocus(restore);
+        });
+    }
   }
-  let focusView = null;
-  function toggleFocus() {
+  function toggleFocus(incoming) {
     if (focusView) {
       focusView.close();
       return "";
@@ -433,17 +510,24 @@
       return "请等待视频加载完成";
     if (document.fullscreenElement || player.querySelector(".bpx-state-web,.bpx-state-fullscreen"))
       return "请先退出全屏";
-    if (window.innerWidth < 760 || window.innerHeight < 420) return "请放大窗口后再打开专注模式";
+    if (window.innerWidth < 600 || window.innerHeight < 360) return "请放大窗口后再打开专注模式";
     focusView = globalThis.TempofoilFocus({
       player,
       media,
       context,
       read: watchData,
       send: (message) => new Promise((resolve) => handle(message, resolve)),
-      onClose() {
+      initialScale: prefs.focusScale,
+      incoming,
+      navigate,
+      onLayout: controls.update,
+      onClose(leaving) {
+        if (!leaving) clearTransition();
         focusView = null;
+        controls.update();
       },
     });
+    controls.update();
     return "";
   }
   function videoTitle() {
@@ -460,6 +544,7 @@
       ? {
           title: videoTitle(),
           focusing: !!focusView,
+          looping: !!focusView?.looping(),
           rate: snapshot.rate,
           remaining: snapshot.remaining,
           duration: snapshot.duration,
@@ -537,6 +622,13 @@
     document.getElementById("bilibili-player")
   ) {
     sync();
+    const initialKey = identity;
+    relay("check", initialKey).then((restore) => {
+      if (restore && initialKey === videoKey()) {
+        resume = initialKey;
+        sync();
+      }
+    });
     setInterval(sync, 750);
   }
 })();

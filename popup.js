@@ -27,7 +27,7 @@ globalThis.TempofoilPanel = (host, bridge) => {
       else status(res?.error || "请先刷新视频页面");
     };
   const prefs = { ...defaults };
-  const rates = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  const rates = globalThis.BiliTime.presets;
   const tiles = rates.map((rate) => {
     const box = document.createElement("button");
     const label = document.createElement("span");
@@ -39,7 +39,7 @@ globalThis.TempofoilPanel = (host, bridge) => {
     get("estimates").append(box);
     return { rate, box, clock };
   });
-  const buttons = rates.slice(2).map((rate) => {
+  const buttons = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map((rate) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = rate + "×";
@@ -82,24 +82,48 @@ globalThis.TempofoilPanel = (host, bridge) => {
     busy = false,
     request = 0,
     keys = [],
-    confirmClear = false;
+    confirmClear = false,
+    pointKeys = [],
+    confirmPoints = false;
 
   async function reload() {
     const data = await chrome.storage.local.get(null);
     keys = Object.keys(data).filter((key) => /^up:\d+$/.test(key));
-    get("danger").hidden = !inline && !keys.length;
+    pointKeys = Object.keys(data).filter((key) => key.startsWith("review:"));
+    get("danger").hidden = !inline && !keys.length && !pointKeys.length;
+    get("clear-points-row").hidden = !pointKeys.length;
+    get("clear-points").querySelector("span").textContent =
+      "清除全部复习点（" + pointKeys.length + "）";
+    confirmPoints = false;
     get("clear").disabled = !keys.length;
     get("clear").querySelector("span").textContent = keys.length
       ? "清除全部 UP 主记忆（" + keys.length + "）"
       : "暂无 UP 主倍速记忆";
     confirmClear = false;
-    refresh({ ...defaults, ...data });
+    refresh(
+      Object.fromEntries(Object.entries(defaults).map(([key, value]) => [key, data[key] ?? value])),
+    );
   }
   reload();
   const onPrefs = (_, area) => {
     if (area === "local") reload();
   };
   chrome.storage.onChanged.addListener(onPrefs);
+  get("clear-points").onclick = async () => {
+    if (!confirmPoints) {
+      confirmPoints = true;
+      get("clear-points").querySelector("span").textContent =
+        "再次点击，删除 " + pointKeys.length + " 个复习点";
+      return;
+    }
+    try {
+      await chrome.storage.local.remove(pointKeys);
+      await reload();
+      status("已清除全部复习点");
+    } catch {
+      status("清除失败，请重试");
+    }
+  };
   get("clear").onclick = async () => {
     if (!confirmClear) {
       confirmClear = true;
@@ -213,13 +237,15 @@ globalThis.TempofoilPanel = (host, bridge) => {
       .style.setProperty("--progress", Math.max(2, (data.remaining / data.duration) * 100) + "%");
     write(
       get("end"),
-      data.remaining
-        ? "剩余 " +
+      data.looping
+        ? "循环中，恢复顺播后还需 " + format(data.remaining / rate)
+        : data.remaining
+          ? "剩余 " +
             format(data.remaining / rate) +
             "，预计 " +
             finish(data.remaining / rate) +
             " 看完"
-        : "已看完",
+          : "已看完",
     );
     const chapter = data.chapterLeft != null ? "本章剩 " + format(data.chapterLeft) : "";
     write(
@@ -227,7 +253,7 @@ globalThis.TempofoilPanel = (host, bridge) => {
       [chapter, data.seriesLabel].filter(Boolean).join(" · ") ||
         "已看 " +
           format(Math.floor(data.spent)) +
-          " · 预计共用 " +
+          (data.looping ? " · 顺播共用 " : " · 预计共用 ") +
           format(data.spent + data.remaining / rate),
     );
     get("bounds").textContent = locked
@@ -260,6 +286,15 @@ globalThis.TempofoilPanel = (host, bridge) => {
   return {
     status,
     refresh: readPlayer,
+    openSpeed() {
+      if (get("editor").hidden) get("speedTrigger").click();
+      const field = get("custom");
+      if (!field.disabled) {
+        field.focus({ preventScroll: true });
+        field.select();
+        field.scrollIntoView({ block: "nearest" });
+      } else get("bounds").scrollIntoView({ block: "nearest" });
+    },
     destroy() {
       destroyed = true;
       clearInterval(interval);

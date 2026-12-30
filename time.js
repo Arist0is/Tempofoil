@@ -1,6 +1,23 @@
 // Shared by the popup and the isolated content script. No access to the page's JS globals.
 globalThis.BiliTime = (() => {
   const defaults = { rate: 2, follow: true, covers: true, comments: true };
+  const rateRange = Object.freeze({ min: 0.25, max: 4 });
+  const presets = Object.freeze([0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4]);
+  const scaleRange = Object.freeze({ min: 40, max: 100 });
+  function focusScale(value) {
+    return Number.isFinite(value)
+      ? Math.min(scaleRange.max, Math.max(scaleRange.min, Math.round(value)))
+      : scaleRange.max;
+  }
+  // Fit to the decoded video's shape. A slider value of 100 means the largest
+  // uncropped rectangle in the available stage, including for vertical video.
+  function fitVideo(width, height, videoWidth, videoHeight, scale) {
+    if (!(width > 0 && height > 0)) return { width: 0, height: 0 };
+    const aspect = videoWidth / videoHeight;
+    const ratio = Number.isFinite(aspect) && aspect > 0 ? aspect : 16 / 9;
+    const w = Math.min(width, height * ratio) * (focusScale(scale) / 100);
+    return { width: w, height: w / ratio };
+  }
   const validRate = (r) => Number.isFinite(r) && r > 0 && r <= 16;
   function parse(text) {
     const parts = text.trim().split(/[:：]/);
@@ -63,17 +80,20 @@ globalThis.BiliTime = (() => {
     }
   }
   function limits(rates) {
-    const values = rates.filter((r) => validRate(r) && r >= 0.5 && r <= 2);
-    return values.length >= 2 && Math.max(...values) > Math.min(...values)
-      ? { min: Math.min(...values), max: Math.max(...values) }
-      : null;
+    const values = rates.filter((r) => validRate(r) && r >= rateRange.min && r <= rateRange.max);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    if (min >= max) return null;
+    // The usual menu is a list of presets. Keep genuinely narrower menus
+    // restricted, and never enable the editor on a missing or locked menu.
+    return min <= 0.5 && max >= 2 ? rateRange : { min, max };
   }
   function allowed(rate, range) {
     return (
       !!range &&
       Number.isFinite(rate) &&
-      rate >= 0.5 &&
-      rate <= 2 &&
+      rate >= rateRange.min &&
+      rate <= rateRange.max &&
       rate >= range.min &&
       rate <= range.max &&
       Math.abs(rate * 100 - Math.round(rate * 100)) < 1e-7
@@ -125,6 +145,11 @@ globalThis.BiliTime = (() => {
   }
   return {
     defaults,
+    rateRange,
+    presets,
+    scaleRange,
+    focusScale,
+    fitVideo,
     validRate,
     menuRate,
     parse,

@@ -258,6 +258,12 @@ html[data-tf-view],
 html[data-tf-view] body {
   overflow: hidden !important;
 }
+/* Only the moving comment canvas. Captions, the login prompt and all
+   playback controls are siblings. Never toggle the site's preference. */
+html[data-tf-view] [data-tf-cinema] .bpx-player-render-dm-wrap {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 /* Reset browser popover geometry and keep the panel behind the video interactive. */
 [data-tempofoil-view][popover],
 [data-tf-cinema][popover] {
@@ -348,46 +354,9 @@ html[data-tf-view] body {
   color: #696969;
 }
 
-[data-tf-cinema] .tf-intro {
-  position: absolute;
-  z-index: 1000000;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  pointer-events: none;
-  background: rgba(72, 70, 71, 0.74);
-  backdrop-filter: blur(9px) saturate(0.5);
-  color: white;
-  font:
-    700 23px/1.2 "Segoe UI",
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.9px;
-  animation: tf-reveal 0.88s both;
-}
-[data-tf-cinema] .tf-intro .mark {
-  width: 30px;
-  height: 30px;
-  fill: white;
-}
-[data-tf-cinema] .tf-intro .mark path {
-  fill: #474747;
-}
-@keyframes tf-reveal {
-  0%,
-  54% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 [data-tf-cinema] .tf-focus::after,
 [data-tf-cinema="compact"] .bpx-player-ctrl-viewpoint,
-[data-tf-cinema="tiny"]
+:is([data-tf-cinema="tiny"], [data-tf-cinema="micro"])
   :is(
     .bpx-player-ctrl-viewpoint,
     .bpx-player-ctrl-wide,
@@ -401,10 +370,118 @@ html[data-tf-view] body {
   .bpx-player-ctrl-btn:not(.bpx-player-ctrl-playbackrate) {
   max-width: 30px;
 }
-[data-tf-cinema="tiny"] .bpx-player-control-bottom {
+:is([data-tf-cinema="tiny"], [data-tf-cinema="micro"]) .bpx-player-control-bottom {
   padding-left: 4px !important;
   padding-right: 4px !important;
 }
 [data-tf-cinema] .bt-eta {
   display: none;
+}
+
+/* Native player row, independent of whether custom speed is available. */
+.bpx-player-control-bottom .tf-player-tools,
+.tf-player-tools {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 100%;
+  color: white;
+  vertical-align: top;
+}
+.bpx-player-control-bottom-right > .tf-player-tools {
+  /* Bilibili's button row includes padding below its line of icons. */
+  height: 1lh;
+}
+.tf-player-tools button {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 100%;
+  min-height: 28px;
+  background: transparent;
+  color: inherit;
+  margin: 0;
+  padding: 0 7px;
+  border: 0;
+  outline: none;
+  font:
+    500 13px/1 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  text-shadow: 0 1px 4px #0007;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.tf-player-tools button .ico {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px #0003);
+}
+.tf-player-tools button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+.tf-player-tools button:hover {
+  color: #dcefff;
+}
+.tf-player-tools.tf-icon-only button span,
+.tf-player-tools [hidden] {
+  display: none !important;
+}
+.tf-player-tools .tf-hint {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  z-index: 40;
+  padding: 6px 10px;
+  background: #141517;
+  color: #fff;
+  font:
+    12px/18px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+[data-tf-cinema] .bpx-player-video-wrap :is(video, bwp-video) {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+[data-tf-cinema="tiny"] :is(.bpx-player-ctrl-quality, .bpx-player-ctrl-eplist) {
+  display: none !important;
+}
+[data-tf-cinema="micro"]
+  .bpx-player-control-bottom-right
+  > .bpx-player-ctrl-btn:not(.bpx-player-ctrl-playbackrate) {
+  display: none !important;
+}
+[data-tf-cinema="micro"]
+  :is(.bpx-player-ctrl-next, .bpx-player-ctrl-viewpoint, .bt-eta, .bt-chapter) {
+  display: none !important;
+}
+[data-tf-cinema="micro"] .tf-player-tools button {
+  min-width: 24px;
+  padding: 0 2px;
+}
+[data-tf-cinema="micro"] .bpx-player-control-bottom {
+  gap: 0 !important;
+}
+html[data-tf-screen] [data-tf-cinema] {
+  background: #000 !important;
+  border-radius: 0 !important;
+  box-shadow: none;
+  outline: none;
 }

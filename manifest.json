@@ -2,9 +2,10 @@
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
   "default_locale": "zh_CN",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "__MSG_extensionDescription__",
   "permissions": ["storage"],
+  "background": { "service_worker": "handoff.js" },
   "icons": {
     "16": "16.png",
     "32": "32.png",
@@ -25,10 +26,16 @@
       "matches": ["https://www.bilibili.com/*", "https://search.bilibili.com/*"],
       "js": [
         "time.js",
+        "study.js",
+        "playlist.js",
         "context.js",
         "speed-menu.js",
         "panel.js",
         "popup.js",
+        "player-button.js",
+        "planner.js",
+        "review.js",
+        "episodes.js",
         "focus.js",
         "content.js"
       ],

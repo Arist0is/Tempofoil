@@ -2,6 +2,15 @@
 // Page titles and all other site data are assigned through textContent.
 globalThis.TempofoilUI = (() => {
   const paths = {
+    repeat: "M16 2l4 4-4 4M20 6H8a5 5 0 0 0-5 5v1m5 10-4-4 4-4m-4 4h12a5 5 0 0 0 5-5v-1",
+    playlist: "M3 5h18M3 11h11M3 17h8M16 14l5 3-5 3z",
+    sidebar: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M14.5 4v16",
+    previous: "M5 5v14M19 5 9 12l10 7z",
+    next: "M19 5v14M5 5l10 7-10 7z",
+    search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6",
+    playing: "M5 10v5m4-9v13m5-16v18m5-13v9",
+    focus:
+      "M8.5 3.5h-3a2 2 0 0 0-2 2v3M15.5 3.5h3a2 2 0 0 1 2 2v3M3.5 15.5v3a2 2 0 0 0 2 2h3M20.5 15.5v3a2 2 0 0 1-2 2h-3M10 8.5l5.5 3.5-5.5 3.5z",
     settings:
       "M9.4 4.2 10.3 2h3.4l.9 2.2 2 .9 2.2-.9 2.3 2.5-1 2.2.8 2 2.1.9v3.1l-2.4.8-1 1.9.6 2.1-2.6 2-1.9-1.1-2.1.6-.9 1.9H9.6l-.9-2.3-2-1-2.1.6-2-2.6 1.1-2-.6-2-2.1-.9v-3l2.4-.8 1-1.8-.6-2.1L6.4 3l1.9 1.4z M15.8 12.4a3.8 3.8 0 1 1-7.6 0 3.8 3.8 0 1 1 7.6 0",
     close: "M5 5l14 14M5 19 19 5",
@@ -42,7 +51,7 @@ globalThis.TempofoilUI = (() => {
   function mount(host, inline) {
     host.innerHTML = `
 <div class="tf-panel">
-<header><h1>${icon("settings")}设置</h1><button id="close" title="${inline ? "退出专注模式" : "关闭"}" aria-label="${inline ? "退出专注模式" : "关闭"}">${icon("close")}</button></header>
+<header><h1>${icon("settings")}设置</h1><button id="close" title="${inline ? "关闭设置" : "关闭"}" aria-label="${inline ? "关闭设置" : "关闭"}">${icon("close")}</button></header>
 <main>
 <section id="idle" hidden>
 <h2>${icon("title")}扩展</h2>
@@ -107,6 +116,7 @@ ${icon("gauge")}<span>播放倍速</span><span class="chip"><span id="active"></
 <section id="danger" hidden>
 <h2>${icon("alert")}清除数据</h2>
 <div class="card line"><button id="clear">${icon("trash")}<span></span></button></div>
+<div class="card line" id="clear-points-row" hidden><button id="clear-points">${icon("trash")}<span></span></button></div>
 </section></main>
 <p id="status" role="status"></p>
 </div>`;

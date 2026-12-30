@@ -14,7 +14,7 @@ globalThis.TempofoilMenu = (menu, changeRate, toggleFocus) => {
     return child;
   }
   const header = add(row, "div", "tf-head");
-  add(header, "span", "tf-caption", "自定义");
+  const caption = add(header, "span", "tf-caption", "自定义");
   const note = add(header, "span", "tf-note");
   const controls = add(row, "div", "tf-controls");
   const field = add(controls, "label", "tf-field");
@@ -154,6 +154,11 @@ globalThis.TempofoilMenu = (menu, changeRate, toggleFocus) => {
       disabled = locked || !range;
       if (row.hidden !== disabled) row.hidden = disabled;
       if (disabled) return;
+      const hint = bounds.min + "–" + bounds.max + "×";
+      if (caption.textContent !== hint) {
+        caption.textContent = hint;
+        input.title = "自定义倍速 " + hint + "，方向键微调 0.01×";
+      }
       if (wasDisabled || (changed && !confirming && (!dirty || !row.matches(":focus-within"))))
         reset();
       preview();

@@ -415,16 +415,19 @@ summary:focus-visible,
 .tf-panel #danger h2 {
   color: #af2218;
 }
-.tf-panel #clear {
+.tf-panel #clear-points-row {
+  margin-top: 8px;
+}
+.tf-panel :is(#clear, #clear-points) {
   width: 100%;
   height: 32px;
   font-size: 13px;
 }
-.tf-panel #clear .ico {
+.tf-panel :is(#clear, #clear-points) .ico {
   height: 15px;
   width: 15px;
 }
-.tf-panel #clear:enabled:hover {
+.tf-panel :is(#clear, #clear-points):enabled:hover {
   background: #fff0ee;
   color: #b22416;
 }

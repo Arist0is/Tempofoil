@@ -1,0 +1,6 @@
+{
+  "extensionName": { "message": "Tempofoil" },
+  "extensionDescription": {
+    "message": "按实际用时显示 B 站视频还剩多久，支持 0.01× 精调。专注模式里输入可用分钟数，看看能学到第几集。标记没听懂的地方，随时回看或循环复习。"
+  }
+}
