@@ -1,6 +1,6 @@
 # Tempofoil Privacy Policy
 
-Tempofoil 1.2.0 · [中文隐私政策](#中文隐私政策)
+Tempofoil 1.2.0 and 1.2.1 · [中文隐私政策](#中文隐私政策)
 
 Tempofoil uses information from Bilibili pages to show how much real time a video will take at your chosen speed. It processes this information in your browser. Choosing an episode may open the selected Bilibili page in the same tab. The extension sends no viewing information to the developer or analytics services.
 
@@ -27,7 +27,7 @@ Tempofoil does not sell user data or use it for advertising, analytics or tracki
 
 ## 中文隐私政策
 
-本政策适用于 Tempofoil 1.2.0。Tempofoil 在浏览器内根据播放倍速计算实际观看用时。选择分集时，浏览器可能在当前标签页打开你选择的 B 站视频。扩展不会向开发者或分析服务发送观看数据。
+本政策适用于 Tempofoil 1.2.0 和 1.2.1。Tempofoil 在浏览器内根据播放倍速计算实际观看用时。选择分集时，浏览器可能在当前标签页打开你选择的 B 站视频。扩展不会向开发者或分析服务发送观看数据。
 
 ### 读取的信息和用途
 

@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-6653D8?style=flat-square" alt="版本 1.2.0">
+  <img src="https://img.shields.io/badge/version-1.2.1-6653D8?style=flat-square" alt="版本 1.2.1">
   <img src="https://img.shields.io/badge/browsers-Edge%20%7C%20Chrome-087EBC?style=flat-square" alt="Edge 和 Chrome">
   <img src="https://img.shields.io/badge/manifest-V3-197B78?style=flat-square" alt="Manifest V3">
 </p>
@@ -60,7 +60,9 @@ Tempofoil 适用于电脑上的 Microsoft Edge 和 Google Chrome，界面使用�
 3. 打开「开发人员模式」或「开发者模式」，点击「加载解压缩的扩展」或「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。
 4. 刷新已打开的 [B 站](https://www.bilibili.com/) 页面。打开一条普通视频，把鼠标移到播放器底部的「倍速」上。
 
-**更新旧版时**，把新版文件解压到原来的文件夹，替换同名文件。在扩展管理页点击 Tempofoil 的「重新加载」，再刷新 B 站页面。使用期间请保留这个文件夹。
+**1.2.1 修复了部分课程点不动选集的问题。** 视频先于页面加载时，扩展会等 B 站的目录就绪，再显示合集剩余用时。原生选集和专注模式都能继续使用。
+
+**从解压版升级时**，把新版 `bili-time` 里的文件复制到原来含有 `manifest.json` 的目录，替换同名文件。在扩展管理页重新加载 Tempofoil，确认版本为 1.2.1，再按 F5 刷新已打开的 B 站标签页。只启用一个版本。
 
 图文步骤可参考 [Edge 安装指南](https://learn.microsoft.com/zh-cn/microsoft-edge/extensions/getting-started/extension-sideloading) 和 [Chrome 安装指南](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world?hl=zh-cn#load-unpacked)。
 

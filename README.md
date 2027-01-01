@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-6653D8?style=flat-square" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/version-1.2.1-6653D8?style=flat-square" alt="Version 1.2.1">
   <img src="https://img.shields.io/badge/browsers-Edge%20%7C%20Chrome-087EBC?style=flat-square" alt="Edge and Chrome">
   <img src="https://img.shields.io/badge/manifest-V3-197B78?style=flat-square" alt="Manifest V3">
 </p>
@@ -58,7 +58,9 @@ Tempofoil runs on desktop Microsoft Edge and Google Chrome. The extension interf
 3. Enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
 4. Refresh any open [Bilibili](https://www.bilibili.com/) tabs. Open a video and hover over **倍速** in the player.
 
-**Updating from an earlier version?** Replace the files in the existing folder, click **Reload** on the extension card, then refresh Bilibili. Keep the folder in place while the extension is installed.
+**Version 1.2.1 fixes unresponsive episode lists.** If the player starts before the rest of the page loads, Tempofoil waits for Bilibili to initialize the episode list before showing the remaining watch time.
+
+**Updating an unpacked copy?** Copy the contents of the new `bili-time` folder into the existing folder containing `manifest.json`, replacing matching files. Click **Reload** on the extension card, check that the version is 1.2.1, then refresh open Bilibili tabs. Keep only one copy enabled.
 
 For illustrated instructions, see the [Edge guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading) or the [Chrome guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
 

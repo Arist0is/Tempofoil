@@ -95,20 +95,23 @@ globalThis.BiliContext = (() => {
 
   let starts = [],
     series = null,
-    seriesTag = null,
     current = null,
     bubble = null,
     hover = null,
     nextScan = 0,
     lastSecond = "";
+  const seriesAttr = "data-bt-series";
+  function setSeries(next) {
+    if (series && series.container !== next?.container)
+      series.container.removeAttribute(seriesAttr);
+    series = next;
+  }
   function reset() {
     starts = [];
-    series = null;
+    setSeries(null);
     current = null;
     hover = null;
     lastSecond = "";
-    seriesTag?.remove();
-    seriesTag = null;
     bubble?.remove();
     bubble = null;
     nextScan = 0;
@@ -127,17 +130,7 @@ globalThis.BiliContext = (() => {
       ),
     ).sort((a, b) => a - b);
     const playlist = globalThis.TempofoilPlaylist.read();
-    const next = playlist?.index >= 0 ? playlist : null;
-    if (next?.mount !== series?.mount || !seriesTag?.isConnected) {
-      seriesTag?.remove();
-      seriesTag = null;
-      if (next) {
-        seriesTag = document.createElement("div");
-        seriesTag.className = "bt-series";
-        next.mount.before(seriesTag);
-      }
-    }
-    series = next;
+    setSeries(playlist?.index >= 0 ? playlist : null);
     const now = performance.now();
     if (!comments) clearComments();
     else if (now >= nextScan) {
@@ -220,11 +213,12 @@ globalThis.BiliContext = (() => {
     const seriesLabel = series
       ? (series.partial ? "已识别 " : "合集余 ") + series.count + " 集 · " + format(total)
       : "";
-    if (seriesTag) {
-      setText(seriesTag, seriesLabel + "  ·  " + data.rate + "×");
-      seriesTag.title = series.partial
-        ? "只统计当前集剩余部分及下方时长明确的条目，列表可能不全"
-        : "按页面列表顺序，包含本集剩余部分及后续各集";
+    if (series?.container.isConnected) {
+      // Inserting a sibling before the episode list can abort Bilibili's
+      // hydration. Keep its child nodes intact, even on later re-renders.
+      const label = seriesLabel + " · " + data.rate + "×";
+      if (series.container.getAttribute(seriesAttr) !== label)
+        series.container.setAttribute(seriesAttr, label);
     }
     const second = Math.floor(data.pos * 4) + "/" + data.rate;
     if (lastSecond !== second) {

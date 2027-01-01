@@ -223,7 +223,12 @@
 .bt-time .bt-chapter {
   color: #a7e6ff;
 }
-.bt-series {
+[data-bt-series]::before {
+  content: attr(data-bt-series);
+  display: block;
+  pointer-events: none;
+  box-sizing: border-box;
+  margin-bottom: 8px;
   padding: 5px 12px;
   color: var(--brand_blue, #008ac1);
   background: rgba(0, 161, 214, 0.075);

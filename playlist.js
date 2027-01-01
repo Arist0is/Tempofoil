@@ -135,9 +135,8 @@ globalThis.TempofoilPlaylist = (() => {
       !!list.querySelector(".multi-p") ||
       known.length !== following.length ||
       !!(count && Number(count[2]) - Number(count[1]) !== known.length);
-    const mount = container.querySelector(".video-pod__body,.cur-list") || list;
     return {
-      mount,
+      container,
       items,
       index,
       multip,
@@ -160,7 +159,10 @@ globalThis.TempofoilPlaylist = (() => {
     dirty = true;
   });
   function read() {
-    const list = document.querySelector(lists);
+    const candidate = document.querySelector(lists);
+    // The player can be ready while the page still shows inert server HTML.
+    // The next scan picks up the same list once the site has bound its controls.
+    const list = candidate?.closest("[data-server-rendered]") ? null : candidate;
     if (list !== watched) {
       observer.disconnect();
       watched = list;
@@ -195,7 +197,12 @@ globalThis.TempofoilPlaylist = (() => {
       .querySelector(".amt,.cur-page,.video-sections-head_second")
       ?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
     const next = route() + "|" + (count?.[0] || "") + "|" + list.className;
-    if (dirty || next !== signature || observer.takeRecords().length) {
+    if (
+      dirty ||
+      next !== signature ||
+      (previous && previous.container !== container) ||
+      observer.takeRecords().length
+    ) {
       dirty = false;
       observer.takeRecords();
       signature = next;
